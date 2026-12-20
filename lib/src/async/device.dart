@@ -13,6 +13,24 @@ class Device {
 
   Device(this._client, this._handler);
 
+  /// Starts screen recording with driver-specific [options].
+  ///
+  /// Returns the previous recording as Base64 if the driver provides it,
+  /// or an empty string or null when no video is returned.
+  Future<String?> startRecordingScreen(
+          {Map<String, dynamic> options = const {}}) =>
+      _client.send(_handler.device.buildStartRecordingScreenRequest(options),
+          _handler.device.parseRecordingScreenResponse);
+
+  /// Stops screen recording with driver-specific [options].
+  ///
+  /// Returns Base64 video data, or an empty string or null if no video is
+  /// returned (for example, after uploading to a remote path).
+  Future<String?> stopRecordingScreen(
+          {Map<String, dynamic> options = const {}}) =>
+      _client.send(_handler.device.buildStopRecordingScreenRequest(options),
+          _handler.device.parseRecordingScreenResponse);
+
   /// Get the device lock status.
   ///
   /// Returns true if the device under test was locked.

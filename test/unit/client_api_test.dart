@@ -4,17 +4,56 @@ import 'package:appium_driver/async_core.dart' as core;
 import 'package:appium_driver/src/common/search_context.dart'
     show w3cElementStr;
 import 'package:test/test.dart';
+import 'package:webdriver/src/common/request.dart'; // ignore: implementation_imports
 
 import 'support/recording_client.dart';
 
 void main() {
   late RecordingClient client;
   late core.AppiumWebDriver driver;
-  setUp(() {
+  void configureClient(WebDriverResponse Function(WebDriverRequest) respond) {
     client = RecordingClient(
-        Uri.parse('http://localhost:4723/session/abc/'), (_) => response(null));
+        Uri.parse('http://localhost:4723/session/abc/'), respond);
     driver = core.AppiumWebDriver(Uri.parse('http://localhost:4723/'), 'abc',
         {}, client, core.WebDriverSpec.W3c);
+  }
+
+  setUp(() => configureClient((_) => response(null)));
+
+  group('screen recording', () {
+    test('posts recording options and returns video data unchanged', () async {
+      configureClient((request) => response(
+          request.uri == 'appium/start_recording_screen' ? 'b2xk' : 'bmV3'));
+
+      const options = {'timeLimit': '60', 'forceRestart': false};
+      expect(
+          await driver.device.startRecordingScreen(options: options), 'b2xk');
+      expect(await driver.device.stopRecordingScreen(), 'bmV3');
+      expect(client.requests.map((r) => r.method),
+          everyElement(HttpMethod.httpPost));
+      expect(client.requests.map((r) => r.uri), [
+        'appium/start_recording_screen',
+        'appium/stop_recording_screen',
+      ]);
+      expect(jsonDecode(client.requests.first.body!), {'options': options});
+      expect(jsonDecode(client.requests.last.body!), {'options': {}});
+    });
+
+    test('preserves empty results and propagates driver errors', () async {
+      configureClient((_) => response(''));
+      expect(await driver.device.startRecordingScreen(), isEmpty);
+      configureClient((_) => errorResponse('unknown command'));
+      await expectLater(driver.device.stopRecordingScreen(),
+          throwsA(isA<core.UnknownCommandException>()));
+    });
+
+    test('accepts null results and forwards upload options', () async {
+      const options = {'remotePath': 'https://example.com/video.mp4'};
+      expect(await driver.device.startRecordingScreen(), isNull);
+      expect(await driver.device.stopRecordingScreen(options: options), isNull);
+      expect(jsonDecode(client.requests.first.body!), {'options': {}});
+      expect(jsonDecode(client.requests.last.body!), {'options': options});
+    });
   });
 
   for (final dontStop in [true, false, null]) {

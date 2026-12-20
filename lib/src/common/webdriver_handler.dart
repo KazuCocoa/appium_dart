@@ -681,6 +681,12 @@ abstract class IMEHandler {
 }
 
 abstract class DeviceHandler {
+  WebDriverRequest buildStartRecordingScreenRequest(Map<String, dynamic> options);
+
+  WebDriverRequest buildStopRecordingScreenRequest(Map<String, dynamic> options);
+
+  String? parseRecordingScreenResponse(WebDriverResponse response);
+
   /// Builds request for 'locked'
   WebDriverRequest buildDeviceIsLockedRequest();
 

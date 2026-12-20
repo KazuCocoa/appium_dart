@@ -11,6 +11,22 @@ import 'package:webdriver/src/handler/w3c/utils.dart'; // ignore: implementation
 
 class W3cDeviceHandler implements DeviceHandler {
   @override
+  WebDriverRequest buildStartRecordingScreenRequest(
+          Map<String, dynamic> options) =>
+      AppiumWebDriverRequest.sendRequest(
+          W3CCommands.START_RECORDING_SCREEN, {'options': options});
+
+  @override
+  WebDriverRequest buildStopRecordingScreenRequest(
+          Map<String, dynamic> options) =>
+      AppiumWebDriverRequest.sendRequest(
+          W3CCommands.STOP_RECORDING_SCREEN, {'options': options});
+
+  @override
+  String? parseRecordingScreenResponse(WebDriverResponse response) =>
+      parseW3cResponse(response);
+
+  @override
   WebDriverRequest buildDeviceIsLockedRequest() {
     return AppiumWebDriverRequest.sendRequest(W3CCommands.DEVICE_LOCKED);
   }

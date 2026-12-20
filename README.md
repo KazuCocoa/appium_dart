@@ -184,8 +184,26 @@ depends on the Appium version and installed driver. See
 
 #### Screen recording
 
-- [ ] `[HttpMethod.httpPost, 'session/:session_id/appium/stop_recording_screen']`
-- [ ] `[HttpMethod.httpPost, 'session/:session_id/appium/start_recording_screen']`
+On drivers that support screen recording, pass driver-specific options directly
+to either method. The client wraps them in Appium's `options` field.
+
+```dart
+await driver.device.startRecordingScreen(options: {'timeLimit': '60'});
+try {
+  // Perform the actions to record.
+} finally {
+  final video = await driver.device.stopRecordingScreen();
+  if (video != null && video.isNotEmpty) {
+    await File('recording.mp4').writeAsBytes(base64Decode(video));
+  }
+}
+```
+
+This example uses `dart:io` and `dart:convert`. A remote upload may return
+an empty string or null instead of Base64 video data.
+
+- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/stop_recording_screen']`
+- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/start_recording_screen']`
 
 #### Status, elements, and location
 
