@@ -1,3 +1,7 @@
+## Unreleased
+
+- Prefer `mobile:` execute methods for app management, app state, keyboard visibility, key events, file transfers, clipboard access, and device commands. Retain legacy routes for missing methods and unmapped app options.
+
 ## [0.9.2] - 2026-10-10
 
 - Apply supplied Direct Connect capabilities when attaching with `fromExistingSessionSync`.

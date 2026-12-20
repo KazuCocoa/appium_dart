@@ -7,13 +7,22 @@ import 'package:webdriver/src/common/request_client.dart'; // ignore: implementa
 Future<T> sendWithLegacyFallback<T>(
     AsyncRequestClient client,
     WebDriverRequest request,
-    WebDriverRequest legacyRequest,
-    T Function(WebDriverResponse) parse) async {
+    WebDriverRequest Function() legacyRequest,
+    T Function(WebDriverResponse) parse,
+    {String? executeMethod}) async {
   try {
     return await client.send(request, parse);
-  } on UnknownCommandException {
-    return client.send(legacyRequest, parse);
-  } on UnknownMethodException {
-    return client.send(legacyRequest, parse);
+  } on WebDriverException catch (error) {
+    final missingExtension = executeMethod != null &&
+        error is UnsupportedOperationException &&
+        (error.message
+                ?.contains("Unsupported execute method '$executeMethod'") ??
+            false);
+    if (error is! UnknownCommandException &&
+        error is! UnknownMethodException &&
+        !missingExtension) {
+      rethrow;
+    }
+    return client.send(legacyRequest(), parse);
   }
 }

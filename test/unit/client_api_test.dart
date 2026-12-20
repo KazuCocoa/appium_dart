@@ -132,6 +132,15 @@ void main() {
     });
   }
 
+  Map<String, dynamic> keyArguments(bool longPress) {
+    expect(client.requests.single.uri, 'execute/sync');
+    final body = jsonDecode(client.requests.single.body!);
+    expect(body['script'], 'mobile: pressKey');
+    final args = body['args'].single as Map<String, dynamic>;
+    expect(args.remove('isLongPress'), longPress ? true : null);
+    return args;
+  }
+
   for (final longPress in [false, true]) {
     test('sends integer key event masks, longPress=$longPress', () async {
       if (longPress) {
@@ -141,14 +150,14 @@ void main() {
         await driver.device
             .pressKeycodeWithBitmasks(66, metastate: 1 | 2, flags: 32);
       }
-      expect(jsonDecode(client.requests.single.body!),
+      expect(keyArguments(longPress),
           {'keycode': 66, 'metastate': 3, 'flags': 32});
     });
   }
 
   test('omits absent key event masks', () async {
     await driver.device.pressKeycodeWithBitmasks(66);
-    expect(jsonDecode(client.requests.single.body!), {'keycode': 66});
+    expect(keyArguments(false), {'keycode': 66});
   });
 
   for (final longPress in [false, true]) {
@@ -173,12 +182,7 @@ void main() {
           // ignore: deprecated_member_use_from_same_package
           await driver.device.pressKeycode(66, metastate: bits, flags: flags);
         }
-        expect(
-            client.requests.single.uri,
-            longPress
-                ? 'appium/device/long_press_keycode'
-                : 'appium/device/press_keycode');
-        expect(jsonDecode(client.requests.single.body!), {
+        expect(keyArguments(longPress), {
           'keycode': 66,
           if (bits != null) 'metastate': expectedMask,
           if (flags != null) 'flags': expectedFlags,
@@ -194,7 +198,7 @@ void main() {
         // ignore: deprecated_member_use_from_same_package
         await driver.device.pressKeycode(66);
       }
-      expect(jsonDecode(client.requests.single.body!), {'keycode': 66});
+      expect(keyArguments(longPress), {'keycode': 66});
     });
   }
 

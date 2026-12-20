@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:appium_driver/src/async/mobile.dart';
 import 'package:appium_driver/src/common/webdriver_handler.dart';
 
 import 'package:webdriver/src/common/request_client.dart'; // ignore: implementation_imports
@@ -78,13 +79,19 @@ class Keyboard {
       _handler.keyboard.parseSendKeysResponse);
 
   /// Hide shown keyboard
-  Future<void> hide() => _client.send(
-      _handler.keyboard.buildHideKeyboardRequest(),
+  Future<void> hide() => _client.sendMobile(
+      _handler,
+      'hideKeyboard',
+      {},
+      _handler.keyboard.buildHideKeyboardRequest,
       _handler.keyboard.parseHideKeyboardResponse);
 
   /// Whether the keyboard is shown
-  Future<bool> isShown() => _client.send(
-      _handler.keyboard.buildIsKeyboardShownRequest(),
+  Future<bool> isShown() => _client.sendMobile(
+      _handler,
+      'isKeyboardShown',
+      {},
+      _handler.keyboard.buildIsKeyboardShownRequest,
       _handler.keyboard.parseIsKeyboardShownResponse);
 
   @override

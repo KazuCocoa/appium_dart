@@ -7,12 +7,13 @@ import 'package:webdriver/src/common/request_client.dart'; // ignore: implementa
 WebDriverResponse response(Object? value) =>
     WebDriverResponse(200, 'OK', jsonEncode({'value': value}));
 
-WebDriverResponse errorResponse(String error, {int status = 404}) =>
+WebDriverResponse errorResponse(String error,
+        {int status = 404, String message = 'Test error'}) =>
     WebDriverResponse(
         status,
         'Error',
         jsonEncode({
-          'value': {'error': error, 'message': 'Test error'}
+          'value': {'error': error, 'message': message}
         }));
 
 class RecordingClient extends AsyncRequestClient {

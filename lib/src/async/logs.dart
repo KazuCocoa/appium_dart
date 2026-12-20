@@ -26,7 +26,7 @@ class Logs {
       final entries = await sendWithLegacyFallback(
           _client,
           _handler.logs.buildGetLogsRequest(logType),
-          WebDriverRequest.postRequest('log', {'type': logType}),
+          () => WebDriverRequest.postRequest('log', {'type': logType}),
           _handler.logs.parseGetLogsResponse);
       for (var entry in entries) {
         yield entry;
@@ -39,7 +39,7 @@ class Logs {
   Future<List<String>> getAvailableType() => sendWithLegacyFallback(
       _client,
       _handler.logs.buildGetAvailableTypeRequest(),
-      WebDriverRequest.getRequest('log/types'),
+      () => WebDriverRequest.getRequest('log/types'),
       _handler.logs.parseGetAvailableTypeResponse);
 
   /// Gets events

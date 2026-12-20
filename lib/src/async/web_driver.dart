@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:appium_driver/src/async/mobile.dart';
 import 'package:appium_driver/src/common/by.dart';
 import 'package:appium_driver/src/common/search_context.dart';
 import 'package:appium_driver/src/async/web_element.dart';
@@ -171,15 +172,18 @@ class AppiumWebDriver implements AppiumSearchContext {
 
   Mouse get mouse => Mouse(_client, _handler);
 
-  AppManagement get app => AppManagement(_client, _handler);
+  MobilePlatform? get _mobilePlatform =>
+      MobilePlatform.fromCapabilities(capabilities);
 
-  AppState get appState => AppState(_client, _handler);
+  AppManagement get app => AppManagement(_client, _handler, _mobilePlatform);
+
+  AppState get appState => AppState(_client, _handler, _mobilePlatform);
 
   Contexts get contexts => Contexts(_client, _handler);
 
   IME get ime => IME(_client, _handler);
 
-  Device get device => Device(_client, _handler);
+  Device get device => Device(_client, _handler, _mobilePlatform);
 
   Settings get settings => Settings(_client, _handler);
 
