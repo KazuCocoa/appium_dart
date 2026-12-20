@@ -52,7 +52,27 @@ and `/se/log`, with fallback to the older endpoints only when the server reports
 an unknown command or method. Appium 3 session discovery requires starting the
 server with `--allow-insecure='*:session_discovery'`.
 
+### Mobile commands
+
+The Dart methods listed below use W3C `execute/sync` with a `mobile:` script.
+Existing calls such as `await driver.device.pressKeycodeWithBitmasks(66)`
+continue to work. Long presses use the same script with `isLongPress: true`.
+
+The client retries the legacy endpoint once for an unknown command, an
+unknown method, or an explicit report that the requested execute method is
+unsupported. Other errors propagate to the caller.
+
+For app identifiers and installation options, the client uses the session's
+`platformName` to select Android (`appId`) or iOS/tvOS (`bundleId`) arguments.
+When attaching to an existing session, supply `platformName` in the capabilities
+to enable these mappings. If the mapping is unknown or cannot express the
+requested app options, the client uses the legacy endpoint directly.
+
 ### Legacy device endpoints
+
+`driver.device.startActivity()` keeps the legacy route because its wait options
+have no direct equivalent in `mobile: startActivity`. To use the new argument
+format directly, call `driver.execute('mobile: startActivity', [{'component': 'com.example/.MainActivity'}])`.
 
 Other legacy device endpoints depend on the installed Appium driver and version.
 Appium 3 removed several of these endpoints; use the corresponding driver
@@ -142,45 +162,45 @@ depends on the Appium version and installed driver. See
 - ~~[x] `[HttpMethod.httpPost, 'session/:session_id/appium/app/launch']`~~ Deprecated
 - ~~[x] `[HttpMethod.httpPost, 'session/:session_id/appium/app/close']`~~ Deprecated
 - ~~[x] `[HttpMethod.httpPost, 'session/:session_id/appium/app/reset']`~~ Deprecated
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/app/background']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/app/strings']`
+- [x] `mobile: backgroundApp` (legacy fallback `background`)
+- [x] `mobile: getAppStrings` (legacy fallback `strings`)
 
 #### Device and application control
 
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/is_locked']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/unlock']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/lock']`
-- [x] `[HttpMethod.httpGet, 'session/:session_id/appium/device/system_time']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/install_app']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/remove_app']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/app_installed']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/activate_app']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/terminate_app']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/app_state']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/shake']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/hide_keyboard']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/press_keycode']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/long_press_keycode']`
+- [x] `mobile: isLocked` (legacy fallback `is_locked`)
+- [x] `mobile: unlock` (legacy fallback `unlock`)
+- [x] `mobile: lock` (legacy fallback `lock`)
+- [x] `mobile: getDeviceTime` (legacy fallback `system_time`)
+- [x] `mobile: installApp` (legacy fallback `install_app`)
+- [x] `mobile: removeApp` (legacy fallback `remove_app`)
+- [x] `mobile: isAppInstalled` (legacy fallback `app_installed`)
+- [x] `mobile: activateApp` (legacy fallback `activate_app`)
+- [x] `mobile: terminateApp` (legacy fallback `terminate_app`)
+- [x] `mobile: queryAppState` (legacy fallback `app_state`)
+- [x] `mobile: shake` (legacy fallback `shake`)
+- [x] `mobile: hideKeyboard` (legacy fallback `hide_keyboard`)
+- [x] `mobile: pressKey` (legacy fallback `press_keycode`)
+- [x] `mobile: pressKey` with `isLongPress: true` (legacy fallback `long_press_keycode`)
 
 #### Files and clipboard
 
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/push_file']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/pull_file']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/pull_folder']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/get_clipboard']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/set_clipboard']`
+- [x] `mobile: pushFile` (legacy fallback `push_file`)
+- [x] `mobile: pullFile` (legacy fallback `pull_file`)
+- [x] `mobile: pullFolder` (legacy fallback `pull_folder`)
+- [x] `mobile: getClipboard` (legacy fallback `get_clipboard`)
+- [x] `mobile: setClipboard` (legacy fallback `set_clipboard`)
 
 #### Settings and device information
 
 - [x] `[HttpMethod.httpGet, 'session/:session_id/appium/settings']`
 - [x] `[HttpMethod.httpPost, 'session/:session_id/appium/settings']`
-- [x] `[HttpMethod.httpGet, 'session/:session_id/appium/device/is_keyboard_shown']`
-- [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/open_notifications']`
+- [x] `mobile: isKeyboardShown` (legacy fallback `is_keyboard_shown`)
+- [x] `mobile: openNotifications` (legacy fallback `open_notifications`)
 - [x] `[HttpMethod.httpPost, 'session/:session_id/appium/device/start_activity']`
-- [x] `[HttpMethod.httpGet, 'session/:session_id/appium/device/current_activity']`
-- [x] `[HttpMethod.httpGet, 'session/:session_id/appium/device/current_package']`
-- [x] `[HttpMethod.httpGet, 'session/:session_id/appium/device/system_bars']`
-- [x] `[HttpMethod.httpGet, 'session/:session_id/appium/device/display_density']`
+- [x] `mobile: getCurrentActivity` (legacy fallback `current_activity`)
+- [x] `mobile: getCurrentPackage` (legacy fallback `current_package`)
+- [x] `mobile: getSystemBars` (legacy fallback `system_bars`)
+- [x] `mobile: getDisplayDensity` (legacy fallback `display_density`)
 
 #### Screen recording
 

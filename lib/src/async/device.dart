@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:appium_driver/src/async/mobile.dart';
 import 'package:appium_driver/src/common/clipboard.dart';
 import 'package:appium_driver/src/common/orientation.dart';
 import 'package:appium_driver/src/common/utils.dart';
@@ -10,8 +11,9 @@ import 'package:webdriver/src/common/request_client.dart'; // ignore: implementa
 class Device {
   final AsyncRequestClient _client;
   final AppiumWebDriverHandler _handler;
+  final MobilePlatform? _platform;
 
-  Device(this._client, this._handler);
+  Device(this._client, this._handler, [this._platform]);
 
   /// Get the device lock status.
   ///
@@ -21,8 +23,11 @@ class Device {
   ///
   ///     await driver.device.isLocked();
   ///
-  Future<bool> isLocked() => _client.send(
-      _handler.device.buildDeviceIsLockedRequest(),
+  Future<bool> isLocked() => _client.sendMobile(
+      _handler,
+      'isLocked',
+      {},
+      _handler.device.buildDeviceIsLockedRequest,
       _handler.device.parseDeviceIsLockedResponse);
 
   /// Lock the device under test.
@@ -31,8 +36,11 @@ class Device {
   ///
   ///     await driver.device.lock(seconds: const Duration(seconds: 2));
   ///
-  Future<void> lock({Duration? seconds}) => _client.send(
-      _handler.device.buildLockDeviceRequest(seconds: seconds),
+  Future<void> lock({Duration? seconds}) => _client.sendMobile(
+      _handler,
+      'lock',
+      {'seconds': seconds?.inSeconds ?? 0},
+      () => _handler.device.buildLockDeviceRequest(seconds: seconds),
       _handler.device.parseLockDeviceResponse);
 
   /// Unlock the device under test
@@ -41,8 +49,11 @@ class Device {
   ///
   ///     await driver.device.unlock();
   ///
-  Future<void> unlock() => _client.send(
-      _handler.device.buildUnlockDeviceRequest(),
+  Future<void> unlock() => _client.sendMobile(
+      _handler,
+      'unlock',
+      {},
+      _handler.device.buildUnlockDeviceRequest,
       _handler.device.parseUnlockDeviceResponse);
 
   /// Get the time of the device under test.
@@ -54,8 +65,11 @@ class Device {
   ///     var time = await driver.device.getSystemTime();
   ///     expect(DateTime.parse(time) is DateTime, true);
   ///
-  Future<String> getSystemTime() => _client.send(
-      _handler.device.buildDeviceSystemTimeRequest(),
+  Future<String> getSystemTime() => _client.sendMobile(
+      _handler,
+      'getDeviceTime',
+      {},
+      _handler.device.buildDeviceSystemTimeRequest,
       _handler.device.parseDeviceSystemTimeResponse);
 
   /// Shake the device under test
@@ -64,8 +78,11 @@ class Device {
   ///
   ///     await driver.device.shake();
   ///
-  Future<void> shake() => _client.send(
-      _handler.device.buildShakeDeviceRequest(),
+  Future<void> shake() => _client.sendMobile(
+      _handler,
+      'shake',
+      {},
+      _handler.device.buildShakeDeviceRequest,
       _handler.device.parseShakeDeviceResponse);
 
   /// Press an Android keycode using legacy lists of modifier bits.
@@ -87,8 +104,15 @@ class Device {
   ///
   Future<void> pressKeycodeWithBitmasks(int keycode,
           {int? metastate, int? flags}) =>
-      _client.send(
-          _handler.device.buildPressKeycodeRequest(keycode,
+      _client.sendMobile(
+          _handler,
+          'pressKey',
+          {
+            'keycode': keycode,
+            if (metastate != null) 'metastate': metastate,
+            if (flags != null) 'flags': flags,
+          },
+          () => _handler.device.buildPressKeycodeRequest(keycode,
               metastate: metastate, flags: flags),
           _handler.device.parsePressKeycodeResponse);
 
@@ -114,8 +138,16 @@ class Device {
   ///
   Future<void> longPressKeycodeWithBitmasks(int keycode,
           {int? metastate, int? flags}) =>
-      _client.send(
-          _handler.device.buildLongPressKeycodeRequest(keycode,
+      _client.sendMobile(
+          _handler,
+          'pressKey',
+          {
+            'keycode': keycode,
+            if (metastate != null) 'metastate': metastate,
+            if (flags != null) 'flags': flags,
+            'isLongPress': true
+          },
+          () => _handler.device.buildLongPressKeycodeRequest(keycode,
               metastate: metastate, flags: flags),
           _handler.device.parseLongPressKeycodeResponse);
 
@@ -125,9 +157,13 @@ class Device {
   ///
   ///     await driver.device.pushFile('asPng.png', base64EncodedPngFile);
   ///
-  Future<void> pushFile(String path, String base64EncodedData) => _client.send(
-      _handler.device.buildPushFileRequest(path, base64EncodedData),
-      _handler.device.parseLPushFileResponse);
+  Future<void> pushFile(String path, String base64EncodedData) =>
+      _client.sendMobile(
+          _handler,
+          'pushFile',
+          {'remotePath': path, 'payload': base64EncodedData},
+          () => _handler.device.buildPushFileRequest(path, base64EncodedData),
+          _handler.device.parseLPushFileResponse);
 
   /// Pull a file as base 64 encoded string
   ///
@@ -137,8 +173,11 @@ class Device {
   ///         .pullFile('Library/AddressBook/AddressBook.sqlitedb');
   ///     expect(pulledFile.isNotEmpty, true);
   ///
-  Future<String> pullFile(String path) => _client.send(
-      _handler.device.buildPullFileRequest(path),
+  Future<String> pullFile(String path) => _client.sendMobile(
+      _handler,
+      'pullFile',
+      {'remotePath': path},
+      () => _handler.device.buildPullFileRequest(path),
       _handler.device.parsePullFileResponse);
 
   /// Pull a folder as base 64 encoded string
@@ -148,8 +187,11 @@ class Device {
   ///     var pulFolder = await driver.device.pullFolder('Library/AddressBook');
   ///     expect(pulFolder.isNotEmpty, true);
   ///
-  Future<String> pullFolder(String path) => _client.send(
-      _handler.device.buildPullFolderRequest(path),
+  Future<String> pullFolder(String path) => _client.sendMobile(
+      _handler,
+      'pullFolder',
+      {'remotePath': path},
+      () => _handler.device.buildPullFolderRequest(path),
       _handler.device.parsePullFolderResponse);
 
   /// Get clipboard
@@ -162,8 +204,17 @@ class Device {
   ///     utf8.decode(base64.decode(await driver.device.getClipboard()))
   ///
   Future<String> getClipboard({String contentType = ContentType.plaintext}) =>
-      _client.send(
-          _handler.device.buildGetClipboardRequest(contentType: contentType),
+      _client.sendMobile(
+          _handler,
+          'getClipboard',
+          switch (_platform) {
+            MobilePlatform.android when contentType == ContentType.plaintext =>
+              {},
+            MobilePlatform.android => null,
+            _ => {'contentType': contentType},
+          },
+          () => _handler.device
+              .buildGetClipboardRequest(contentType: contentType),
           _handler.device.parseGetClipboardResponse);
 
   /// Set clipboard
@@ -179,8 +230,15 @@ class Device {
   ///
   Future<void> setClipboard(String base64encoded,
           {String contentType = ContentType.plaintext, String? label}) =>
-      _client.send(
-          _handler.device.buildSetClipboardRequest(base64encoded,
+      _client.sendMobile(
+          _handler,
+          'setClipboard',
+          {
+            'content': base64encoded,
+            'contentType': contentType,
+            if (label != null && _platform != MobilePlatform.ios) 'label': label
+          },
+          () => _handler.device.buildSetClipboardRequest(base64encoded,
               contentType: contentType, label: label),
           _handler.device.parseSetClipboardResponse);
 
@@ -191,8 +249,11 @@ class Device {
   ///
   ///     await driver.device.openNotification()
   ///
-  Future<void> openNotification() => _client.send(
-      _handler.device.buildOpenNotificationRequest(),
+  Future<void> openNotification() => _client.sendMobile(
+      _handler,
+      'openNotifications',
+      {},
+      _handler.device.buildOpenNotificationRequest,
       _handler.device.parseOpenNotificationResponse);
 
   /// Start Activity
@@ -242,8 +303,11 @@ class Device {
   ///
   ///     await driver.device.getCurrentActivity()
   ///
-  Future<String> getCurrentActivity() => _client.send(
-      _handler.device.buildGetCurrentActivityRequest(),
+  Future<String> getCurrentActivity() => _client.sendMobile(
+      _handler,
+      'getCurrentActivity',
+      {},
+      _handler.device.buildGetCurrentActivityRequest,
       _handler.device.parseGetCurrentActivityResponse);
 
   /// Get current package.
@@ -253,8 +317,11 @@ class Device {
   ///
   ///     await driver.device.getCurrentPackage()
   ///
-  Future<String> getCurrentPackage() => _client.send(
-      _handler.device.buildGetCurrentPackageRequest(),
+  Future<String> getCurrentPackage() => _client.sendMobile(
+      _handler,
+      'getCurrentPackage',
+      {},
+      _handler.device.buildGetCurrentPackageRequest,
       _handler.device.parseGetCurrentPackageResponse);
 
   /// Set location.
@@ -291,8 +358,11 @@ class Device {
   ///     expect(systemBar['statusBar'] != null, true);
   ///     expect(systemBar['navigationBar'] != null, true);
   ///
-  Future<Map<String, dynamic>> getSystemBars() => _client.send(
-      _handler.device.buildGetSystemBarsRequest(),
+  Future<Map<String, dynamic>> getSystemBars() => _client.sendMobile(
+      _handler,
+      'getSystemBars',
+      {},
+      _handler.device.buildGetSystemBarsRequest,
       _handler.device.parseGetSystemBarsResponse);
 
   /// Get the display density.
@@ -302,8 +372,11 @@ class Device {
   ///
   ///     await driver.device.getDisplayDensity();
   ///
-  Future<int> getDisplayDensity() => _client.send(
-      _handler.device.buildGetDisplayDensityRequest(),
+  Future<int> getDisplayDensity() => _client.sendMobile(
+      _handler,
+      'getDisplayDensity',
+      {},
+      _handler.device.buildGetDisplayDensityRequest,
       _handler.device.parseGetDisplayDensityResponse);
 
   /// Set the device orientation.
@@ -333,7 +406,10 @@ class Device {
 
   @override
   bool operator ==(other) =>
-      other is Device && other._client == _client && other._handler == _handler;
+      other is Device &&
+      other._client == _client &&
+      other._platform == _platform &&
+      other._handler == _handler;
 
   @override
   String toString() => '$_handler.appState($_client)';

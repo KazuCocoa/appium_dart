@@ -34,7 +34,7 @@ class Sessions {
       return await sendWithLegacyFallback(
           client,
           _handler.sessions.buildGetRequest(),
-          WebDriverRequest.getRequest('sessions'),
+          () => WebDriverRequest.getRequest('sessions'),
           _handler.sessions.parseGetResponse);
     } finally {
       client.close();
